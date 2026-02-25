@@ -1,20 +1,19 @@
 export interface FathomMeeting {
-  id: string;
+  recording_id: number;
   title: string;
+  meeting_title: string;
   created_at: string;
-  recordings: FathomRecording[];
+  scheduled_start_time?: string;
+  scheduled_end_time?: string;
+  recording_start_time?: string;
+  recording_end_time?: string;
+  url?: string;
+  share_url?: string;
+  recorded_by?: FathomUser & { team?: string };
   calendar_invitees: FathomParticipant[];
-  fathom_link: string;
-  transcript?: FathomTranscriptSegment[];
-  summary?: FathomSummaryData;
+  transcript?: FathomTranscriptSegment[] | null;
+  default_summary?: FathomSummaryData | null;
   action_items?: FathomActionItem[];
-}
-
-export interface FathomRecording {
-  id: string;
-  duration_seconds: number;
-  start_time: string;
-  recorded_by: FathomUser;
 }
 
 export interface FathomUser {
@@ -24,7 +23,10 @@ export interface FathomUser {
 
 export interface FathomParticipant {
   name: string;
-  email?: string;
+  email: string;
+  email_domain?: string;
+  is_external?: boolean;
+  matched_speaker_display_name?: string | null;
 }
 
 export interface FathomTranscriptSegment {
@@ -42,11 +44,16 @@ export interface FathomSummaryData {
 }
 
 export interface FathomActionItem {
-  id: string;
-  text: string;
-  assignee?: string;
-  due_date?: string;
+  description: string;
+  user_generated: boolean;
   completed: boolean;
+  recording_timestamp?: string;
+  recording_playback_url?: string;
+  assignee?: {
+    name: string;
+    email: string;
+    team?: string | null;
+  };
 }
 
 export interface FathomListMeetingsResponse {

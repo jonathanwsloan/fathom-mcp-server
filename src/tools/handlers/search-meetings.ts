@@ -66,7 +66,7 @@ export async function handleSearchMeetings(client: FathomClient, args: SearchMee
       .slice(0, limit);
 
     const results: McpSearchResult[] = scored.map(({ meeting, score }) => ({
-      id: meeting.id,
+      id: String(meeting.recording_id),
       title: meeting.title,
       date: meeting.created_at,
       relevanceScore: Math.min(score, 1),

@@ -44,7 +44,7 @@ export class MeetingsEndpoint {
       queryParams: { limit: '1' },
     });
 
-    const meeting = response.items.find(m => m.id === meetingId);
+    const meeting = response.items.find(m => String(m.recording_id) === meetingId);
     if (!meeting) {
       throw new NotFoundError('Meeting', meetingId);
     }

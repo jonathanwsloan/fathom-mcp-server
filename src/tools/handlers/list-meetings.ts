@@ -20,6 +20,8 @@ export async function handleListMeetings(client: FathomClient, args: ListMeeting
       calendar_invitees: args.participant_emails,
       limit: args.limit,
       cursor: args.cursor,
+      include_summary: true,
+      include_action_items: true,
     });
 
     const result = transformMeetingList(response);

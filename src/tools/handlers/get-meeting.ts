@@ -28,7 +28,7 @@ export async function handleGetMeeting(client: FathomClient, args: GetMeetingArg
       limit: 100,
     });
 
-    const meeting = response.items.find(m => m.id === args.meeting_id);
+    const meeting = response.items.find(m => String(m.recording_id) === args.meeting_id);
     if (!meeting) {
       return {
         content: [{ type: 'text' as const, text: JSON.stringify({ error: true, code: 'NOT_FOUND', message: `Meeting not found: ${args.meeting_id}` }, null, 2) }],
@@ -36,26 +36,29 @@ export async function handleGetMeeting(client: FathomClient, args: GetMeetingArg
       };
     }
 
+    const recordingId = String(meeting.recording_id);
     const result: McpMeeting = transformMeeting(meeting);
-    const recording = meeting.recordings?.[0];
-    const durationSeconds = recording?.duration_seconds ?? 0;
+
+    const startMs = meeting.recording_start_time ? new Date(meeting.recording_start_time).getTime() : 0;
+    const endMs = meeting.recording_end_time ? new Date(meeting.recording_end_time).getTime() : 0;
+    const durationSeconds = startMs && endMs ? Math.round((endMs - startMs) / 1000) : 0;
 
     if (includeTranscript && meeting.transcript && meeting.transcript.length > 0) {
       const transcript = transformTranscript(
         meeting.transcript,
-        meeting.id,
+        recordingId,
         meeting.title,
         formatDuration(durationSeconds)
       );
       if (typeof transcript !== 'string') {
         result.transcript = transcript;
       }
-    } else if (includeTranscript && recording) {
+    } else if (includeTranscript) {
       try {
-        const transcriptResponse = await client.recordings.getTranscript(recording.id);
+        const transcriptResponse = await client.recordings.getTranscript(recordingId);
         const transcript = transformTranscript(
           transcriptResponse.transcript,
-          meeting.id,
+          recordingId,
           meeting.title,
           formatDuration(durationSeconds)
         );
@@ -67,19 +70,19 @@ export async function handleGetMeeting(client: FathomClient, args: GetMeetingArg
       }
     }
 
-    if (includeSummary && meeting.summary) {
-      result.summary = transformSummary(meeting.summary, meeting.id, meeting.title);
-    } else if (includeSummary && recording) {
+    if (includeSummary && meeting.default_summary) {
+      result.summary = transformSummary(meeting.default_summary, recordingId, meeting.title);
+    } else if (includeSummary) {
       try {
-        const summaryResponse = await client.recordings.getSummary(recording.id);
-        result.summary = transformSummary(summaryResponse.summary, meeting.id, meeting.title);
+        const summaryResponse = await client.recordings.getSummary(recordingId);
+        result.summary = transformSummary(summaryResponse.summary, recordingId, meeting.title);
       } catch {
         // Summary not available
       }
     }
 
     if (includeActionItems && meeting.action_items) {
-      const actionItemsResult = transformActionItems(meeting.action_items, meeting.id, meeting.title);
+      const actionItemsResult = transformActionItems(meeting.action_items, recordingId, meeting.title);
       result.actionItems = actionItemsResult.actionItems;
     }
 

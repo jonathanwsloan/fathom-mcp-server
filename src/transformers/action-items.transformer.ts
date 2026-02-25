@@ -7,13 +7,15 @@ export function transformActionItem(
   meetingTitle: string
 ): McpActionItem {
   return {
-    id: item.id,
+    id: item.recording_playback_url ?? '',
     meetingId,
     meetingTitle,
-    task: item.text,
-    assignee: item.assignee,
-    dueDate: item.due_date,
+    task: item.description,
+    assignee: item.assignee?.email,
+    assigneeName: item.assignee?.name,
     completed: item.completed,
+    timestamp: item.recording_timestamp,
+    playbackUrl: item.recording_playback_url,
   };
 }
 

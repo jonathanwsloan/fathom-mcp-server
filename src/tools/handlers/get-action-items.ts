@@ -22,14 +22,13 @@ export async function handleGetActionItems(client: FathomClient, args: GetAction
     };
 
     for (const meeting of response.items) {
-      if (args.recording_id) {
-        const hasRecording = meeting.recordings?.some(r => r.id === args.recording_id);
-        if (!hasRecording) continue;
+      if (args.recording_id && String(meeting.recording_id) !== args.recording_id) {
+        continue;
       }
 
       if (!meeting.action_items || meeting.action_items.length === 0) continue;
 
-      const transformed = transformActionItems(meeting.action_items, meeting.id, meeting.title);
+      const transformed = transformActionItems(meeting.action_items, String(meeting.recording_id), meeting.title);
 
       allActionItems.actionItems.push(...transformed.actionItems);
     }

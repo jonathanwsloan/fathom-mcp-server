@@ -49,8 +49,10 @@ export interface McpActionItem {
   meetingTitle: string;
   task: string;
   assignee?: string;
-  dueDate?: string;
+  assigneeName?: string;
   completed: boolean;
+  timestamp?: string;
+  playbackUrl?: string;
 }
 
 export interface McpSearchResult {
