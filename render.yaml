@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: fathom-mcp-server
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile
+    plan: free
+    envVars:
+      - key: TRANSPORT
+        value: http
+      - key: PORT
+        value: "3000"
+      - key: NODE_ENV
+        value: production
